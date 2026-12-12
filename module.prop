@@ -1,0 +1,6 @@
+id=r9s_soundbooster_plus
+name=Galaxy S21 FE (r9s) SoundBoosterPlus Fix
+version=v1.0
+versionCode=100
+author=meesam4687
+description=Attaches Samsung SoundBoosterPlus DSP  via postprocess with 32/64-bit wrapper.

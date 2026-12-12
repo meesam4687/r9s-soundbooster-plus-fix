@@ -1,0 +1,9 @@
+# Proprietary Samsung vendor shared libs (supply your own when building from source)
+system/vendor/lib/
+system/vendor/lib64/
+
+# Build outputs
+sb_wrapper/out/
+__pycache__/
+*.pyc
+*.zip

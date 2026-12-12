@@ -1,0 +1,10 @@
+#!/sbin/sh
+#################
+# Initialization
+#################
+umask 022
+ui_print() { echo "$1"; }
+OUTFD=$2
+ZIPFILE=$3
+ui_print "Please install this module via Magisk / KernelSU / BakaSU Manager."
+exit 1

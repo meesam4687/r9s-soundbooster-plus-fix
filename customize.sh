@@ -1,0 +1,10 @@
+#!/system/bin/sh
+ui_print "*********************************************"
+ui_print " Galaxy S21 FE (r9s) SoundBoosterPlus v1.0   "
+ui_print "*********************************************"
+ui_print "- Setting SELinux contexts..."
+set_perm_recursive "$MODPATH/webroot" 0 0 0755 0644 "u:object_r:system_file:s0"
+set_perm_recursive "$MODPATH/system/vendor/lib" 0 0 0755 0644 "u:object_r:same_process_hal_file:s0"
+set_perm_recursive "$MODPATH/system/vendor/lib64" 0 0 0755 0644 "u:object_r:same_process_hal_file:s0"
+set_perm "$MODPATH/system/vendor/etc/audio_effects.xml" 0 0 0644 "u:object_r:vendor_configs_file:s0"
+ui_print "- Included KernelSU WebUI + 32/64-bit SoundBoosterPlus wrapper."

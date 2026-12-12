@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SoundBoosterPlus Control</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #dfe3ea;
+    --text: #15181e;
+    --muted: #5d6675;
+    --accent: #1a73e8;
+    --accent-soft: rgba(26, 115, 232, 0.12);
+    --danger: #c62828;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317;
+      --card: #1b1f26;
+      --border: #2c3340;
+      --text: #eef1f6;
+      --muted: #9aa4b2;
+      --accent: #6aa9ff;
+      --accent-soft: rgba(106, 169, 255, 0.16);
+      --danger: #ef5350;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  h1 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex: 0 0 auto;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 999px;
+    transition: background 0.18s ease;
+    cursor: pointer;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.18s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+  .switch input:checked + .slider {
+    background: var(--accent);
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+  .modes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mode-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .mode-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .mode-opt input {
+    margin-top: 3px;
+    accent-color: var(--accent);
+  }
+  .btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .btn:active { opacity: 0.75; }
+  .center-msg {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 17px;
+    color: var(--danger);
+    font-weight: 600;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: rgba(25, 28, 34, 0.92);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="noRoot" class="center-msg hidden">No root access</div>
+
+  <div id="app" class="hidden">
+    <h1>SoundBoosterPlus Control</h1>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="title">Enable SoundBoosterPlus DSP</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="swEnable">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">Tuning Preset Mode</div>
+      <div class="modes" id="modeList">
+        <label class="mode-opt" data-mode="2">
+          <input type="radio" name="mode" value="2">
+          <div>
+            <div class="title">Mode 2 — Legacy</div>
+            <div class="sub">Full FFT MBDRC + PreDRC + AMF EQ</div>
+          </div>
+        </label>
+        <label class="mode-opt" data-mode="1">
+          <input type="radio" name="mode" value="1">
+          <div>
+            <div class="title">Mode 1 — Music</div>
+            <div class="sub">Volume-stepped dynamic tuning</div>
+          </div>
+        </label>
+        <label class="mode-opt" data-mode="0">
+          <input type="radio" name="mode" value="0">
+          <div>
+            <div class="title">Mode 0 — Lite</div>
+            <div class="sub">Lightweight AF/BF FastTrack curve</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="title">Low-Volume Threshold Guard</div>
+          <div class="sub">Prevents attenuation cutoff at quiet volume</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="swUnity">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn" id="btnRestart">Restart Audio Engine</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  let execCounter = 0;
+
+  function ksuExec(cmd) {
+    return new Promise((resolve) => {
+      if (typeof ksu === "undefined" || typeof ksu.exec !== "function") {
+        resolve({ errno: -1, stdout: "", stderr: "ksu bridge unavailable" });
+        return;
+      }
+      const cbName = "__sb_cb_" + (++execCounter);
+      window[cbName] = function (errno, stdout, stderr) {
+        delete window[cbName];
+        resolve({
+          errno: typeof errno === "number" ? errno : parseInt(errno, 10) || 0,
+          stdout: (stdout || "").trim(),
+          stderr: (stderr || "").trim(),
+        });
+      };
+      try {
+        ksu.exec(cmd, JSON.stringify({}), cbName);
+      } catch (e) {
+        delete window[cbName];
+        resolve({ errno: -1, stdout: "", stderr: String(e) });
+      }
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  function pickEffective(dbg, pers, defVal) {
+    if (dbg !== "" && !isNaN(Number(dbg))) return Number(dbg);
+    if (pers !== "" && !isNaN(Number(pers))) return Number(pers);
+    return defVal;
+  }
+
+  function updateModeHighlight(mode) {
+    document.querySelectorAll(".mode-opt").forEach((el) => {
+      const m = Number(el.getAttribute("data-mode"));
+      const radio = el.querySelector("input[type=radio]");
+      el.classList.toggle("selected", m === mode);
+      radio.checked = (m === mode);
+    });
+  }
+
+  async function setPropPair(key, val) {
+    const r = await ksuExec(
+      `setprop debug.sbplus.${key} ${val} && setprop persist.vendor.sbplus.${key} ${val}`
+    );
+    if (r.errno !== 0) {
+      showToast("Failed to apply setting");
+      return false;
+    }
+    return true;
+  }
+
+  async function init() {
+    const idRes = await ksuExec("id");
+    if (idRes.errno !== 0 || !idRes.stdout.includes("uid=0")) {
+      document.getElementById("noRoot").classList.remove("hidden");
+      return;
+    }
+
+    const propsRes = await ksuExec(
+      'echo "B_D=$(getprop debug.sbplus.bypass)" ; ' +
+      'echo "B_P=$(getprop persist.vendor.sbplus.bypass)" ; ' +
+      'echo "M_D=$(getprop debug.sbplus.mode)" ; ' +
+      'echo "M_P=$(getprop persist.vendor.sbplus.mode)" ; ' +
+      'echo "U_D=$(getprop debug.sbplus.unity_vol)" ; ' +
+      'echo "U_P=$(getprop persist.vendor.sbplus.unity_vol)"'
+    );
+
+    const map = {};
+    propsRes.stdout.split("\n").forEach((line) => {
+      const idx = line.indexOf("=");
+      if (idx > 0) map[line.slice(0, idx)] = line.slice(idx + 1).trim();
+    });
+
+    const bypass = pickEffective(map.B_D || "", map.B_P || "", 0);
+    const mode = pickEffective(map.M_D || "", map.M_P || "", 2);
+    const unity = pickEffective(map.U_D || "", map.U_P || "", 1);
+
+    const swEnable = document.getElementById("swEnable");
+    const swUnity = document.getElementById("swUnity");
+    swEnable.checked = (bypass === 0);
+    swUnity.checked = (unity !== 0);
+    updateModeHighlight(mode);
+
+    document.getElementById("app").classList.remove("hidden");
+
+    swEnable.addEventListener("change", async () => {
+      const val = swEnable.checked ? "0" : "1";
+      if (await setPropPair("bypass", val)) {
+        showToast(swEnable.checked ? "SoundBoosterPlus Enabled" : "SoundBoosterPlus Bypassed");
+      }
+    });
+
+    swUnity.addEventListener("change", async () => {
+      const val = swUnity.checked ? "1" : "0";
+      if (await setPropPair("unity_vol", val)) {
+        showToast(swUnity.checked ? "Volume Guard ON" : "Volume Guard OFF");
+      }
+    });
+
+    document.querySelectorAll(".mode-opt").forEach((el) => {
+      el.addEventListener("click", async () => {
+        const m = Number(el.getAttribute("data-mode"));
+        updateModeHighlight(m);
+        if (await setPropPair("mode", m)) {
+          showToast("Switched to Mode " + m);
+        }
+      });
+    });
+
+    document.getElementById("btnRestart").addEventListener("click", async () => {
+      await ksuExec("killall android.hardware.audio.service audioserver");
+      showToast("Restarted audio engine");
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
